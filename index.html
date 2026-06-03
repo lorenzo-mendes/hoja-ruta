@@ -435,25 +435,19 @@ document.getElementById('fecha').addEventListener('change', () => {
 function renderRemoto() {
   PERSONAS.forEach(p => {
     const acts = remoteData[p.key] || [];
-    // si es la columna que yo edito, no pisar mis inputs locales
-    // solo actualizar las ajenas
-    if (p.key !== quienSoy && !(p.key === 'agus')) {
-      renderColumna(p.key, acts);
-    }
-    if (p.key === 'agus' && quienSoy === null) {
-      renderColumna(p.key, acts);
-    }
-    // mostrar check
+    // columna propia y agus: editable con datos precargados. Ajenas: readonly.
+    const esEditable = (p.key === quienSoy) || (p.key === 'agus' && quienSoy !== null);
+    renderColumna(p.key, acts, !esEditable);
     const ck = document.getElementById(`ck-${p.key}`);
     ck.style.display = acts.length > 0 ? 'inline-block' : 'none';
   });
 }
 
-function renderColumna(who, acts) {
+function renderColumna(who, acts, readonly) {
   const container = document.getElementById(`acts-${who}`);
   container.innerHTML = '';
   counts[who] = 0;
-  acts.forEach(a => addAct(who, a.inicio, a.fin, a.desc, true));
+  acts.forEach(a => addAct(who, a.inicio, a.fin, a.desc, readonly));
 }
 
 // ── add actividad ──
@@ -590,11 +584,11 @@ window.generar = function() {
 
   const FONT  = 'Georgia, serif';
   const COLS  = 4;
-  const W     = 1000;
+  const W     = 640;
   const PAD   = 32;
   const GAP   = 16;
   const COL_W = (W - PAD*2 - GAP*(COLS-1)) / COLS;
-  const ENTRY_H = 66;
+  const ENTRY_H = 56;
 
   const maxRows = Math.max(...PERSONAS.map(p => (remoteData[p.key]||[]).length), 1);
   const H = Math.max(460, 175 + maxRows * ENTRY_H + 50);
@@ -691,5 +685,7 @@ setToday();
 actualizarLocked();
 setStatus(false, 'Elegí quién sos para conectar');
 </script>
+</body>
+</html>
 </body>
 </html>
