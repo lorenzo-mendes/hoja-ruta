@@ -141,11 +141,15 @@ body {
   display: flex; flex-direction: column; gap: 3px; position: relative;
 }
 .act-times { display: flex; align-items: center; gap: 4px; }
-.act-times input[type=time] {
-  font-family: var(--fb); font-size: 0.75rem;
-  width: 78px; border: 0.5px solid var(--line); border-radius: 6px;
+.act-times select {
+  font-family: var(--fb); font-size: 0.8rem;
+  border: 0.5px solid var(--line); border-radius: 6px;
   padding: 3px 5px; background: white; color: var(--ink); outline: none;
+  -webkit-appearance: none; appearance: none; text-align: center;
 }
+.sel-h  { width: 48px; }
+.sel-m  { width: 48px; }
+.colon  { font-size: 0.85rem; color: var(--ink); font-weight: 500; }
 .arrow-sep { font-size: 10px; color: var(--muted); }
 .act-desc {
   font-family: var(--fb); font-size: 0.8rem;
@@ -470,12 +474,20 @@ window.addAct = function(who, hi='', hf='', desc='', readonly=false) {
       <div style="font-size:0.8rem;color:var(--ink);padding:2px 0">${desc}</div>
     `;
   } else {
+    const hiH = hi ? hi.split(':')[0] : '';
+    const hiM = hi ? hi.split(':')[1] : '';
+    const hfH = hf ? hf.split(':')[0] : '';
+    const hfM = hf ? hf.split(':')[1] : '';
     el.innerHTML = `
       <button class="act-del" onclick="document.getElementById('row-${id}').remove()" aria-label="eliminar">×</button>
       <div class="act-times">
-        <input type="time" id="hi-${id}" value="${hi}" title="inicio">
+        ${makeSelH('hih-'+id, hiH)}
+        <span class="colon">:</span>
+        ${makeSelM('him-'+id, hiM)}
         <span class="arrow-sep">→</span>
-        <input type="time" id="hf-${id}" value="${hf}" title="fin">
+        ${makeSelH('hfh-'+id, hfH)}
+        <span class="colon">:</span>
+        ${makeSelM('hfm-'+id, hfM)}
       </div>
       <input type="text" class="act-desc" id="d-${id}" placeholder="actividad" value="${desc}">
     `;
@@ -483,17 +495,37 @@ window.addAct = function(who, hi='', hf='', desc='', readonly=false) {
   document.getElementById(`acts-${who}`).appendChild(el);
 };
 
+function makeSelH(id, val) {
+  let opts = '<option value="">--</option>';
+  for (let h=0; h<24; h++) {
+    const v = String(h).padStart(2,'0');
+    opts += `<option value="${v}" ${v===val?'selected':''}>${v}</option>`;
+  }
+  return `<select id="${id}" class="sel-h">${opts}</select>`;
+}
+function makeSelM(id, val) {
+  let opts = '<option value="">--</option>';
+  ['00','05','10','15','20','25','30','35','40','45','50','55'].forEach(v => {
+    opts += `<option value="${v}" ${v===val?'selected':''}>${v}</option>`;
+  });
+  return `<select id="${id}" class="sel-m">${opts}</select>`;
+}
+
 // ── leer actividades locales ──
 function getActsLocal(who) {
   const rows = document.getElementById(`acts-${who}`).querySelectorAll('.act-item');
   const result = [];
   rows.forEach(r => {
     const id = r.id.replace('row-','');
-    const hiEl = document.getElementById(`hi-${id}`);
-    const hfEl = document.getElementById(`hf-${id}`);
-    const dEl  = document.getElementById(`d-${id}`);
-    if (!hiEl) return; // readonly
-    const hi = hiEl.value, hf = hfEl.value, d = dEl.value.trim();
+    const hihEl = document.getElementById(`hih-${id}`);
+    if (!hihEl) return; // readonly
+    const hih = document.getElementById(`hih-${id}`).value;
+    const him = document.getElementById(`him-${id}`).value;
+    const hfh = document.getElementById(`hfh-${id}`).value;
+    const hfm = document.getElementById(`hfm-${id}`).value;
+    const d   = document.getElementById(`d-${id}`).value.trim();
+    const hi  = (hih && him) ? `${hih}:${him}` : '';
+    const hf  = (hfh && hfm) ? `${hfh}:${hfm}` : '';
     if (hi || d) result.push({ inicio:hi, fin:hf, desc:d });
   });
   return result.sort((a,b) => a.inicio.localeCompare(b.inicio));
