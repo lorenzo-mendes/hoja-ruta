@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Hoja de Ruta Familiar</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --lolo:    #185FA5; --lolo-bg:  #E6F1FB;
+  --mama:    #8B3A1E; --mama-bg:  #FAF0EC;
+  --papa:    #2E6B35; --papa-bg:  #EBF5EC;
+  --agus:    #7A4F10; --agus-bg:  #FBF3E6;
+  --paper:   #FAF9F6;
+  --bg:      #EDEBE4;
+  --ink:     #1C1C1A;
+  --muted:   #888880;
+  --line:    #E2DFD8;
+  --radius:  14px;
+  --ft:      'Lora', Georgia, serif;
+  --fb:      'DM Sans', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--fb);
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 1.5rem 1rem 4rem;
+}
+
+/* ── header ── */
+.app-header { text-align: center; margin-bottom: 1.5rem; }
+.app-header h1 { font-family: var(--ft); font-size: 1.6rem; font-weight: 600; color: var(--ink); }
+.app-header p  { font-size: 0.78rem; color: var(--muted); margin-top: 3px; font-weight: 300; }
+
+/* ── status bar ── */
+.status-bar {
+  width: 100%; max-width: 680px;
+  background: var(--paper);
+  border: 0.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.9rem 1.2rem;
+  margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 0.82rem; color: var(--muted);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #ccc; flex-shrink: 0;
+  transition: background 0.3s;
+}
+.status-dot.ok { background: #4CAF50; }
+.status-dot.warn { background: #FF9800; }
+
+/* ── fecha ── */
+.card {
+  background: var(--paper);
+  border-radius: var(--radius);
+  border: 0.5px solid var(--line);
+  padding: 1rem 1.2rem;
+  width: 100%; max-width: 680px;
+  margin-bottom: 1rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  display: flex; align-items: center; gap: 12px;
+}
+.card label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 500; }
+.card input[type=date] {
+  font-family: var(--fb); font-size: 0.92rem;
+  border: 0.5px solid var(--line); border-radius: 8px;
+  padding: 5px 10px; background: white; color: var(--ink); outline: none;
+}
+
+/* ── quien soy ── */
+.quien-wrap {
+  width: 100%; max-width: 680px; margin-bottom: 1rem;
+  display: flex; gap: 8px; flex-wrap: wrap;
+}
+.quien-wrap label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 500; width: 100%; }
+.quien-btn {
+  flex: 1; min-width: 100px;
+  font-family: var(--fb); font-size: 0.85rem; font-weight: 500;
+  border: 0.5px solid var(--line); border-radius: 10px;
+  padding: 8px 10px; background: var(--paper); color: var(--muted);
+  cursor: pointer; transition: all 0.15s; text-align: center;
+}
+.quien-btn.active-lolo { background: var(--lolo-bg); color: var(--lolo); border-color: var(--lolo); }
+.quien-btn.active-mama { background: var(--mama-bg); color: var(--mama); border-color: var(--mama); }
+.quien-btn.active-papa { background: var(--papa-bg); color: var(--papa); border-color: var(--papa); }
+
+/* ── grid ── */
+.personas-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; width: 100%; max-width: 680px; margin-bottom: 1rem;
+}
+@media (max-width: 480px) { .personas-grid { grid-template-columns: 1fr; } }
+
+.persona {
+  background: var(--paper);
+  border-radius: var(--radius);
+  border: 0.5px solid var(--line);
+  padding: 1rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  position: relative;
+}
+.persona.mine { border-width: 1.5px; }
+.persona.mine.lolo { border-color: var(--lolo); }
+.persona.mine.mama { border-color: var(--mama); }
+.persona.mine.papa { border-color: var(--papa); }
+.persona.mine.agus { border-color: var(--agus); }
+
+.persona-header {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 10px; padding-bottom: 8px; border-bottom: 0.5px solid var(--line);
+}
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.04em; flex-shrink: 0;
+}
+.persona-name { font-family: var(--ft); font-size: 0.95rem; font-weight: 600; color: var(--ink); flex: 1; }
+.badge { font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em; background: #F0EDE6; color: var(--muted); border-radius: 4px; padding: 2px 5px; }
+.check-badge {
+  font-size: 11px; background: #E8F5E9; color: #2E7D32;
+  border-radius: 20px; padding: 2px 8px; font-weight: 500;
+}
+.readonly-overlay {
+  position: absolute; inset: 0; border-radius: var(--radius);
+  background: rgba(250,249,246,0.6); z-index: 2;
+  display: none; align-items: center; justify-content: center;
+  font-size: 0.75rem; color: var(--muted);
+}
+.persona.locked .readonly-overlay { display: flex; }
+.persona.locked .btn-add { pointer-events: none; }
+
+/* actividades */
+.actividades { display: flex; flex-direction: column; gap: 7px; }
+.act-item {
+  border-left: 2px solid var(--line); padding-left: 9px;
+  display: flex; flex-direction: column; gap: 3px; position: relative;
+}
+.act-times { display: flex; align-items: center; gap: 4px; }
+.act-times input[type=time] {
+  font-family: var(--fb); font-size: 0.75rem;
+  width: 78px; border: 0.5px solid var(--line); border-radius: 6px;
+  padding: 3px 5px; background: white; color: var(--ink); outline: none;
+}
+.arrow-sep { font-size: 10px; color: var(--muted); }
+.act-desc {
+  font-family: var(--fb); font-size: 0.8rem;
+  border: 0.5px solid var(--line); border-radius: 6px;
+  padding: 3px 7px; background: white; color: var(--ink); outline: none; width: 100%;
+}
+.act-desc::placeholder { color: #ccc; }
+.act-del {
+  position: absolute; right: 0; top: 2px;
+  background: none; border: none; cursor: pointer;
+  color: #ccc; font-size: 15px; line-height: 1; padding: 0;
+}
+.act-del:hover { color: #999; }
+.btn-add {
+  margin-top: 8px; width: 100%; background: none;
+  border: 0.5px dashed var(--line); border-radius: 8px;
+  padding: 5px; font-family: var(--fb); font-size: 0.75rem;
+  color: var(--muted); cursor: pointer; transition: background 0.15s;
+}
+.btn-add:hover { background: #F0EDE6; color: var(--ink); }
+
+/* colores borde act por persona */
+.lolo .act-item { border-left-color: var(--lolo); }
+.mama .act-item { border-left-color: var(--mama); }
+.papa .act-item { border-left-color: var(--papa); }
+.agus .act-item { border-left-color: var(--agus); }
+
+/* progreso */
+.progress-wrap {
+  width: 100%; max-width: 680px; margin-bottom: 1rem;
+  background: var(--paper); border: 0.5px solid var(--line);
+  border-radius: var(--radius); padding: 1rem 1.2rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.progress-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 500; margin-bottom: 8px; }
+.progress-personas { display: flex; gap: 8px; flex-wrap: wrap; }
+.progress-chip {
+  font-size: 0.75rem; border-radius: 20px; padding: 3px 10px;
+  border: 0.5px solid var(--line); color: var(--muted); background: #f5f4f0;
+  display: flex; align-items: center; gap: 4px;
+}
+.progress-chip.done-lolo { background: var(--lolo-bg); color: var(--lolo); border-color: var(--lolo); }
+.progress-chip.done-mama { background: var(--mama-bg); color: var(--mama); border-color: var(--mama); }
+.progress-chip.done-papa { background: var(--papa-bg); color: var(--papa); border-color: var(--papa); }
+.progress-chip.done-agus { background: var(--agus-bg); color: var(--agus); border-color: var(--agus); }
+
+/* acciones */
+.acciones { display: flex; gap: 10px; width: 100%; max-width: 680px; flex-wrap: wrap; margin-bottom: 1rem; }
+.btn-save {
+  flex: 1; min-width: 140px;
+  font-family: var(--fb); font-size: 0.88rem; font-weight: 500;
+  background: var(--ink); color: white; border: none;
+  border-radius: 10px; padding: 11px 16px; cursor: pointer;
+  transition: opacity 0.15s;
+}
+.btn-save:hover { opacity: 0.85; }
+.btn-save:disabled { opacity: 0.35; cursor: default; }
+.btn-gen {
+  flex: 1; min-width: 140px;
+  font-family: var(--fb); font-size: 0.88rem; font-weight: 500;
+  background: none; color: var(--ink);
+  border: 0.5px solid var(--line); border-radius: 10px;
+  padding: 11px 16px; cursor: pointer; transition: background 0.15s;
+}
+.btn-gen:hover:not(:disabled) { background: #F0EDE6; }
+.btn-gen:disabled { opacity: 0.35; cursor: default; }
+
+/* preview */
+.preview-wrap { display: none; width: 100%; max-width: 680px; }
+.preview-wrap.visible { display: block; }
+.preview-wrap canvas {
+  width: 100%; border-radius: var(--radius);
+  border: 0.5px solid var(--line);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+.btn-dl {
+  margin-top: 10px; width: 100%;
+  font-family: var(--fb); font-size: 0.88rem; font-weight: 500;
+  background: var(--ink); color: white; border: none;
+  border-radius: 10px; padding: 11px; cursor: pointer;
+  transition: opacity 0.15s;
+}
+.btn-dl:hover { opacity: 0.85; }
+.preview-hint { font-size: 0.72rem; color: var(--muted); text-align: center; margin-top: 6px; }
+
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: white; border-radius: 20px;
+  padding: 8px 20px; font-size: 0.82rem; opacity: 0;
+  transition: opacity 0.3s; pointer-events: none; white-space: nowrap; z-index: 99;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1>Hoja de Ruta</h1>
+  <p>Cargá tus horarios — la imagen se genera cuando estén todos</p>
+</div>
+
+<div class="status-bar">
+  <div class="status-dot" id="status-dot"></div>
+  <span id="status-text">Conectando...</span>
+</div>
+
+<div class="card">
+  <label>Día</label>
+  <input type="date" id="fecha">
+</div>
+
+<div class="quien-wrap">
+  <label>¿Quién sos?</label>
+  <button class="quien-btn" onclick="elegirQuien('lolo')" id="qbtn-lolo">Lolo</button>
+  <button class="quien-btn" onclick="elegirQuien('mama')" id="qbtn-mama">Mamá</button>
+  <button class="quien-btn" onclick="elegirQuien('papa')" id="qbtn-papa">Papá</button>
+</div>
+
+<div class="personas-grid">
+  <div class="persona lolo" id="card-lolo">
+    <div class="readonly-overlay">Solo lectura</div>
+    <div class="persona-header">
+      <div class="avatar" style="background:var(--lolo-bg);color:var(--lolo)">LO</div>
+      <span class="persona-name">Lolo</span>
+      <span class="check-badge" id="ck-lolo" style="display:none">✓ listo</span>
+    </div>
+    <div class="actividades" id="acts-lolo"></div>
+    <button class="btn-add" onclick="addAct('lolo')">+ agregar</button>
+  </div>
+
+  <div class="persona mama" id="card-mama">
+    <div class="readonly-overlay">Solo lectura</div>
+    <div class="persona-header">
+      <div class="avatar" style="background:var(--mama-bg);color:var(--mama)">MA</div>
+      <span class="persona-name">Mamá</span>
+      <span class="check-badge" id="ck-mama" style="display:none">✓ listo</span>
+    </div>
+    <div class="actividades" id="acts-mama"></div>
+    <button class="btn-add" onclick="addAct('mama')">+ agregar</button>
+  </div>
+
+  <div class="persona papa" id="card-papa">
+    <div class="readonly-overlay">Solo lectura</div>
+    <div class="persona-header">
+      <div class="avatar" style="background:var(--papa-bg);color:var(--papa)">PA</div>
+      <span class="persona-name">Papá</span>
+      <span class="check-badge" id="ck-papa" style="display:none">✓ listo</span>
+    </div>
+    <div class="actividades" id="acts-papa"></div>
+    <button class="btn-add" onclick="addAct('papa')">+ agregar</button>
+  </div>
+
+  <div class="persona agus" id="card-agus">
+    <div class="readonly-overlay">Solo lectura</div>
+    <div class="persona-header">
+      <div class="avatar" style="background:var(--agus-bg);color:var(--agus)">AG</div>
+      <span class="persona-name">Agus</span>
+      <span class="badge">familia</span>
+      <span class="check-badge" id="ck-agus" style="display:none">✓ listo</span>
+    </div>
+    <div class="actividades" id="acts-agus"></div>
+    <button class="btn-add" onclick="addAct('agus')">+ agregar</button>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-label">Estado del día</div>
+  <div class="progress-personas">
+    <div class="progress-chip" id="chip-lolo">Lolo</div>
+    <div class="progress-chip" id="chip-mama">Mamá</div>
+    <div class="progress-chip" id="chip-papa">Papá</div>
+    <div class="progress-chip" id="chip-agus">Agus</div>
+  </div>
+</div>
+
+<div class="acciones">
+  <button class="btn-save" id="btn-save" onclick="guardar()" disabled>Guardar mis horarios</button>
+  <button class="btn-gen"  id="btn-gen"  onclick="generar()"  disabled>Generar imagen 🖼</button>
+</div>
+
+<div class="preview-wrap" id="preview-wrap">
+  <canvas id="canvas"></canvas>
+  <button class="btn-dl" onclick="descargar()">⬇ Descargar imagen</button>
+  <p class="preview-hint">Guardá la imagen y mandala al grupo de WhatsApp 📲</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Firebase -->
+<script type="module">
+import { initializeApp }           from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey:            "AIzaSyAEdmwMax9gFyKiv_8s3Qn4uDmxMI00V4U",
+  authDomain:        "hoja-ruta-familiar.firebaseapp.com",
+  databaseURL:       "https://hoja-ruta-familiar-default-rtdb.firebaseio.com",
+  projectId:         "hoja-ruta-familiar",
+  storageBucket:     "hoja-ruta-familiar.firebasestorage.app",
+  messagingSenderId: "821830569165",
+  appId:             "1:821830569165:web:3d7379f5f5d91a6aba2d84",
+  measurementId:     "G-7HCFRDSSG8"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getDatabase(app);
+
+// ── estado global ──
+const DIAS  = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const PERSONAS = [
+  { key:'lolo', label:'Lolo', color:'#185FA5' },
+  { key:'mama', label:'Mamá', color:'#8B3A1E' },
+  { key:'papa', label:'Papá', color:'#2E6B35' },
+  { key:'agus', label:'Agus', color:'#7A4F10', sub:'(familia)' },
+];
+
+let quienSoy  = null;
+let counts    = { lolo:0, mama:0, papa:0, agus:0 };
+let remoteData = {};  // datos de firebase
+let unsubscribe = null;
+
+// ── fecha ──
+function setToday() {
+  const d = new Date();
+  document.getElementById('fecha').value =
+    `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function getFecha() { return document.getElementById('fecha').value; }
+
+function parseFecha() {
+  const v = getFecha(); if (!v) return null;
+  const [y,m,d] = v.split('-').map(Number);
+  return new Date(y,m-1,d);
+}
+
+// ── quien soy ──
+window.elegirQuien = function(who) {
+  quienSoy = who;
+  ['lolo','mama','papa'].forEach(w => {
+    const b = document.getElementById(`qbtn-${w}`);
+    b.className = 'quien-btn' + (w===who ? ` active-${w}` : '');
+  });
+  actualizarLocked();
+  document.getElementById('btn-save').disabled = false;
+  suscribirse();
+};
+
+function actualizarLocked() {
+  // lolo/mama/papa solo editan el suyo + agus
+  // agus siempre editable por cualquiera de los 3
+  PERSONAS.forEach(p => {
+    const card = document.getElementById(`card-${p.key}`);
+    if (!quienSoy) { card.classList.add('locked'); return; }
+    const puedoEditar = (p.key === quienSoy) || (p.key === 'agus' && quienSoy !== null);
+    card.classList.toggle('locked', !puedoEditar);
+    card.classList.toggle('mine',    p.key === quienSoy);
+  });
+}
+
+// ── suscripción firebase ──
+function suscribirse() {
+  if (unsubscribe) unsubscribe();
+  const fecha = getFecha(); if (!fecha) return;
+  const r = ref(db, `dias/${fecha}`);
+  unsubscribe = onValue(r, snap => {
+    remoteData = snap.val() || {};
+    renderRemoto();
+    actualizarChips();
+    actualizarBtnGen();
+  }, err => {
+    setStatus(false, 'Sin conexión');
+  });
+  setStatus(true, 'Conectado — datos en tiempo real');
+}
+
+document.getElementById('fecha').addEventListener('change', () => {
+  if (quienSoy) suscribirse();
+});
+
+// ── render desde firebase ──
+function renderRemoto() {
+  PERSONAS.forEach(p => {
+    const acts = remoteData[p.key] || [];
+    // si es la columna que yo edito, no pisar mis inputs locales
+    // solo actualizar las ajenas
+    if (p.key !== quienSoy && !(p.key === 'agus')) {
+      renderColumna(p.key, acts);
+    }
+    if (p.key === 'agus' && quienSoy === null) {
+      renderColumna(p.key, acts);
+    }
+    // mostrar check
+    const ck = document.getElementById(`ck-${p.key}`);
+    ck.style.display = acts.length > 0 ? 'inline-block' : 'none';
+  });
+}
+
+function renderColumna(who, acts) {
+  const container = document.getElementById(`acts-${who}`);
+  container.innerHTML = '';
+  counts[who] = 0;
+  acts.forEach(a => addAct(who, a.inicio, a.fin, a.desc, true));
+}
+
+// ── add actividad ──
+window.addAct = function(who, hi='', hf='', desc='', readonly=false) {
+  counts[who]++;
+  const id = `${who}-${counts[who]}`;
+  const el = document.createElement('div');
+  el.className = 'act-item';
+  el.id = `row-${id}`;
+
+  if (readonly) {
+    el.innerHTML = `
+      <div class="act-times" style="opacity:.8">
+        <span style="font-size:0.75rem;color:var(--muted)">${hi||'–'}</span>
+        <span class="arrow-sep">→</span>
+        <span style="font-size:0.75rem;color:var(--muted)">${hf||'sin fin'}</span>
+      </div>
+      <div style="font-size:0.8rem;color:var(--ink);padding:2px 0">${desc}</div>
+    `;
+  } else {
+    el.innerHTML = `
+      <button class="act-del" onclick="document.getElementById('row-${id}').remove()" aria-label="eliminar">×</button>
+      <div class="act-times">
+        <input type="time" id="hi-${id}" value="${hi}" title="inicio">
+        <span class="arrow-sep">→</span>
+        <input type="time" id="hf-${id}" value="${hf}" title="fin">
+      </div>
+      <input type="text" class="act-desc" id="d-${id}" placeholder="actividad" value="${desc}">
+    `;
+  }
+  document.getElementById(`acts-${who}`).appendChild(el);
+};
+
+// ── leer actividades locales ──
+function getActsLocal(who) {
+  const rows = document.getElementById(`acts-${who}`).querySelectorAll('.act-item');
+  const result = [];
+  rows.forEach(r => {
+    const id = r.id.replace('row-','');
+    const hiEl = document.getElementById(`hi-${id}`);
+    const hfEl = document.getElementById(`hf-${id}`);
+    const dEl  = document.getElementById(`d-${id}`);
+    if (!hiEl) return; // readonly
+    const hi = hiEl.value, hf = hfEl.value, d = dEl.value.trim();
+    if (hi || d) result.push({ inicio:hi, fin:hf, desc:d });
+  });
+  return result.sort((a,b) => a.inicio.localeCompare(b.inicio));
+}
+
+// ── guardar ──
+window.guardar = async function() {
+  if (!quienSoy) return;
+  const fecha = getFecha(); if (!fecha) { toast('Elegí un día primero'); return; }
+  const mis = getActsLocal(quienSoy);
+  const deAgus = getActsLocal('agus');
+  const btn = document.getElementById('btn-save');
+  btn.disabled = true; btn.textContent = 'Guardando...';
+  try {
+    await set(ref(db, `dias/${fecha}/${quienSoy}`), mis);
+    await set(ref(db, `dias/${fecha}/agus`), deAgus);
+    toast('¡Guardado! 👌');
+  } catch(e) {
+    toast('Error al guardar. Revisá la conexión.');
+  }
+  btn.textContent = 'Guardar mis horarios';
+  btn.disabled = false;
+};
+
+// ── chips de progreso ──
+function actualizarChips() {
+  PERSONAS.forEach(p => {
+    const chip = document.getElementById(`chip-${p.key}`);
+    const acts = remoteData[p.key] || [];
+    const listo = acts.length > 0;
+    chip.className = 'progress-chip' + (listo ? ` done-${p.key}` : '');
+    chip.textContent = (listo ? '✓ ' : '') + p.label;
+  });
+}
+
+function actualizarBtnGen() {
+  const todos = PERSONAS.every(p => (remoteData[p.key]||[]).length > 0);
+  document.getElementById('btn-gen').disabled = !todos;
+}
+
+// ── status ──
+function setStatus(ok, msg) {
+  const dot  = document.getElementById('status-dot');
+  const text = document.getElementById('status-text');
+  dot.className  = 'status-dot ' + (ok ? 'ok' : 'warn');
+  text.textContent = msg;
+}
+
+// ── toast ──
+window.toast = function(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+};
+
+// ── generar imagen ──
+window.generar = function() {
+  const fecha = parseFecha();
+  const fechaStr = fecha
+    ? `${DIAS[fecha.getDay()]} ${fecha.getDate()} de ${MESES[fecha.getMonth()]}`
+    : 'Sin fecha';
+
+  const FONT  = 'Georgia, serif';
+  const COLS  = 4;
+  const W     = 1000;
+  const PAD   = 32;
+  const GAP   = 16;
+  const COL_W = (W - PAD*2 - GAP*(COLS-1)) / COLS;
+  const ENTRY_H = 66;
+
+  const maxRows = Math.max(...PERSONAS.map(p => (remoteData[p.key]||[]).length), 1);
+  const H = Math.max(460, 175 + maxRows * ENTRY_H + 50);
+
+  const canvas = document.getElementById('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#FAF9F6';
+  ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle = '#E8E4DB'; ctx.lineWidth = 0.5;
+  for (let y=32; y<H; y+=32) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  ctx.strokeStyle = '#F0C8C0'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(PAD-8,0); ctx.lineTo(PAD-8,H); ctx.stroke();
+
+  ctx.font = `bold 22px ${FONT}`; ctx.fillStyle = '#1C1C1A'; ctx.textAlign = 'center';
+  ctx.fillText(fechaStr, W/2, 52);
+  const tw = ctx.measureText(fechaStr).width;
+  ctx.strokeStyle = '#1C1C1A'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(W/2-tw/2,59); ctx.lineTo(W/2+tw/2,59); ctx.stroke();
+
+  PERSONAS.forEach((p, i) => {
+    const x    = PAD + i*(COL_W+GAP);
+    const acts = remoteData[p.key] || [];
+
+    ctx.font = `bold 15px ${FONT}`; ctx.fillStyle = p.color; ctx.textAlign = 'left';
+    ctx.fillText(p.label, x+14, 92);
+
+    let headerH = 96;
+    if (p.sub) {
+      ctx.font = `italic 11px ${FONT}`; ctx.fillStyle = '#999990';
+      ctx.fillText(p.sub, x+14, 107); headerH = 112;
+    }
+
+    const startY = headerH;
+    const endY   = acts.length > 0 ? startY + acts.length*ENTRY_H : startY+ENTRY_H;
+    ctx.strokeStyle = p.color; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x+10,startY); ctx.lineTo(x+3,startY);
+    ctx.lineTo(x+3,endY);   ctx.lineTo(x+10,endY);
+    ctx.stroke();
+
+    if (acts.length === 0) {
+      ctx.font = `italic 13px ${FONT}`; ctx.fillStyle = '#C0BDB5';
+      ctx.fillText('libre', x+18, startY+26);
+    } else {
+      acts.forEach((a,j) => {
+        const y = startY + j*ENTRY_H;
+        let horaStr;
+        if (a.inicio && a.fin) horaStr = `${a.inicio}  →  ${a.fin}`;
+        else if (a.inicio)     horaStr = `${a.inicio}  →  sin hora de fin`;
+        else                   horaStr = 'sin horario';
+
+        ctx.font = `12px ${FONT}`; ctx.fillStyle = p.color; ctx.textAlign = 'left';
+        ctx.fillText(horaStr, x+16, y+20);
+        ctx.font = `14px ${FONT}`; ctx.fillStyle = '#1C1C1A';
+        wrapText(ctx, a.desc||'', COL_W-26).slice(0,2).forEach((l,li) => {
+          ctx.fillText(l, x+16, y+38+li*16);
+        });
+        if (j < acts.length-1) {
+          ctx.strokeStyle='#E8E4DB'; ctx.lineWidth=0.5;
+          ctx.beginPath(); ctx.moveTo(x+14,y+ENTRY_H-4); ctx.lineTo(x+COL_W,y+ENTRY_H-4); ctx.stroke();
+        }
+      });
+    }
+  });
+
+  ctx.font = `11px ${FONT}`; ctx.fillStyle = '#B0ADA5'; ctx.textAlign = 'center';
+  ctx.fillText('hoja de ruta familiar', W/2, H-14);
+
+  document.getElementById('preview-wrap').classList.add('visible');
+  document.getElementById('preview-wrap').scrollIntoView({ behavior:'smooth', block:'nearest' });
+};
+
+function wrapText(ctx, text, maxW) {
+  const words = (text||'').split(' '); let line='', lines=[];
+  words.forEach(w => {
+    const t = line ? line+' '+w : w;
+    if (ctx.measureText(t).width > maxW && line) { lines.push(line); line=w; } else line=t;
+  });
+  if (line) lines.push(line); return lines;
+}
+
+// ── descargar ──
+window.descargar = function() {
+  const a = document.createElement('a');
+  a.download = `hoja-ruta-${getFecha()||'hoja'}.png`;
+  a.href = document.getElementById('canvas').toDataURL('image/png');
+  a.click();
+};
+
+// ── init ──
+setToday();
+actualizarLocked();
+setStatus(false, 'Elegí quién sos para conectar');
+</script>
+</body>
+</html>
